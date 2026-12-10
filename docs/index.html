@@ -115,7 +115,7 @@ a.go{color:var(--a);cursor:pointer;text-decoration:underline}
 <label>P(A) = <b id="pav"></b></label><input type="range" id="pa" min="0.01" max="0.5" step="0.01" value="0.02">
 <label>P(B | A) = <b id="pbav"></b></label><input type="range" id="pba" min="0.5" max="1" step="0.01" value="0.9">
 <label>P(B | A<sup>c</sup>) = <b id="pbnv"></b></label><input type="range" id="pbn" min="0" max="0.4" step="0.01" value="0.1">
-<div class="eq" id="e2"></div></div></div></section>
+<div class="eq" id="e2"></div></div></div>
 <div class="detail total-probability"><h3>Total probability theorem: a bank alert</h3>
 <p>The bank’s transactions are split into two scenarios, <b>A</b> (fraudulent) and <b>A<sup>c</sup></b> (legitimate). Together they form a partition of the sample space. The alert event <b>B</b> can occur in either scenario.</p>
 <div class="scenario-grid"><div class="scenario"><b>A: fraudulent transaction</b><span>P(A) = <strong id="tpA"></strong></span><br><span>P(B | A) = <strong id="tpBA"></strong></span></div><div class="scenario"><b>A<sup>c</sup>: legitimate transaction</b><span>P(A<sup>c</sup>) = <strong id="tpAc"></strong></span><br><span>P(B | A<sup>c</sup>) = <strong id="tpBAc"></strong></span></div></div>

@@ -47,6 +47,14 @@ details[open] summary{margin-bottom:8px}
 .formula-guide p{margin:6px 0}
 .formula-guide .eq{margin:10px 0 16px}
 .formula-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px 24px}
+.event-note{margin:0 0 16px;padding:10px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);font-size:15px;line-height:1.45}
+.event-note div+div{margin-top:4px}
+.total-probability h3{margin:0 0 8px;font-size:20px}
+.total-probability h4{margin:16px 0 6px;font-size:17px}
+.total-probability p{margin:6px 0}
+.scenario-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
+.scenario{border:1px solid var(--bd);border-radius:8px;padding:12px;background:var(--bg)}
+.scenario b{display:block;margin-bottom:4px}
 .plan{padding-left:24px}.plan li{margin:6px 0}
 a.go{color:var(--a);cursor:pointer;text-decoration:underline}
 </style></head><body><main>
@@ -103,10 +111,17 @@ a.go{color:var(--a);cursor:pointer;text-decoration:underline}
 
 <section id="s3"><h2>3. Fraud detection</h2>
 <div class="row"><div><div id="tree"></div><p class="cap" id="cap"></p><p style="text-align:center"><button id="nx">Next</button> <button id="rs">Reset</button></p></div><div>
+<div class="event-note"><div><b>Event A</b> - the transaction is fraudulent.</div><div><b>Event B</b> - the system raises an alert.</div></div>
 <label>P(A) = <b id="pav"></b></label><input type="range" id="pa" min="0.01" max="0.5" step="0.01" value="0.02">
 <label>P(B | A) = <b id="pbav"></b></label><input type="range" id="pba" min="0.5" max="1" step="0.01" value="0.9">
 <label>P(B | A<sup>c</sup>) = <b id="pbnv"></b></label><input type="range" id="pbn" min="0" max="0.4" step="0.01" value="0.1">
 <div class="eq" id="e2"></div></div></div></section>
+<div class="detail total-probability"><h3>Total probability theorem: a bank alert</h3>
+<p>The bank’s transactions are split into two scenarios, <b>A</b> (fraudulent) and <b>A<sup>c</sup></b> (legitimate). Together they form a partition of the sample space. The alert event <b>B</b> can occur in either scenario.</p>
+<div class="scenario-grid"><div class="scenario"><b>A: fraudulent transaction</b><span>P(A) = <strong id="tpA"></strong></span><br><span>P(B | A) = <strong id="tpBA"></strong></span></div><div class="scenario"><b>A<sup>c</sup>: legitimate transaction</b><span>P(A<sup>c</sup>) = <strong id="tpAc"></strong></span><br><span>P(B | A<sup>c</sup>) = <strong id="tpBAc"></strong></span></div></div>
+<h4>Total probability: add the two ways an alert can occur</h4><div class="eq" id="totalProbEq"></div>
+<p>The result is a weighted average of the alert rates in the two scenarios. After an alert is observed, Bayes’ rule reverses the conditioning:</p>
+<div class="eq" id="bayesFraudEq"></div></div></section>
 
 <section id="s4"><h2>4. Naive Bayes classifier</h2>
 <div class="eq" id="e3"></div>
@@ -184,6 +199,9 @@ if(s>=2)o+=l(120,155,250,130)+l(120,155,250,180)+t(190,132,"P(B|Aᶜ)="+r(f))+t(
 return o+'</svg>'}
 function d2(){const a=+$("pa").value,h=+$("pba").value,f=+$("pbn").value,pb=a*h+(1-a)*f,p=a*h/pb,r=v=>v.toFixed(2);
 $("pav").textContent=a;$("pbav").textContent=h;$("pbnv").textContent=f;$("tree").innerHTML=tree(a,h,f,st);$("cap").textContent=CAP[st];$("nx").disabled=st==4;
+$("tpA").textContent=a.toFixed(2);$("tpBA").textContent=h.toFixed(2);$("tpAc").textContent=(1-a).toFixed(2);$("tpBAc").textContent=f.toFixed(2);
+$("totalProbEq").innerHTML=Q("P(B)=P(A)P(B|A)+P(Aᶜ)P(B|Aᶜ)=",`${a.toFixed(2)}·${h.toFixed(2)}+${(1-a).toFixed(2)}·${f.toFixed(2)}=${pb.toFixed(4)}`);
+$("bayesFraudEq").innerHTML=Q("P(A|B)=",F("P(A)P(B|A)","P(B)"),"=",F(`${a.toFixed(2)}·${h.toFixed(2)}`,pb.toFixed(4)),"="+p.toFixed(3));
 $("e2").innerHTML=(st==1?Q("P(A∩B)=P(A)P(B|A)=",`${r(a)}·${r(h)}=${(a*h).toFixed(4)}`):"")+(st==2?Q("P(A#∩B)=P(A#)P(B|A#)=",`${r(1-a)}·${r(f)}=${((1-a)*f).toFixed(4)}`):"")+
 (st>=3?Q("P(B)=",`${r(a)}·${r(h)}+${r(1-a)}·${r(f)}=${pb.toFixed(4)}`):"")+(st>=4?Q("P(A|B)=",F("P(A)P(B|A)","P(B)"),"=",F(`${r(a)}·${r(h)}`,pb.toFixed(4)),"="+p.toFixed(2)):"")}
 ["pa","pba","pbn"].forEach(i=>$(i).oninput=d2);

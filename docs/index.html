@@ -64,7 +64,8 @@ a.go{color:var(--a);cursor:pointer;text-decoration:underline}
 
 <section id="s1"><h2>1. Conditional probability</h2>
 <div class="row"><div><div id="venn"></div><p><button id="tb">B occurred</button> <button id="ta">A occurred</button></p></div>
-<div class="eq" id="e0"></div></div></section>
+<div class="eq" id="e0"></div></div>
+<div class="detail conditioning-example"><h3>Example: B occurred</h3><p>Rows where <b>B</b> is true are highlighted.</p><table id="condTable"></table><div class="eq" id="condResult"></div></div></section>
 
 <section id="s2"><h2>2. Two rolls of a 6-sided die</h2>
 <div class="row"><div id="grid"></div><div>
@@ -116,18 +117,22 @@ document.querySelectorAll("[data-t]").forEach(a=>a.onclick=()=>show(+a.dataset.t
 const D=[[60,100],[85,60],[70,150],[100,170],[110,35],[160,125],[175,100],[180,140],[185,120],[240,125],[270,100],[250,160],[215,85],[290,130],[225,180],[30,195],[330,40],[260,30],[320,190],[210,200]];
 const inA=p=>(p[0]-115)**2+(p[1]-110)**2<7225,inB=p=>Math.abs(p[0]-230)/100+Math.abs(p[1]-125)/80<1;
 const nA=D.filter(inA).length,nB=D.filter(inB).length,nAB=D.filter(p=>inA(p)&&inB(p)).length,N=D.length;
-function venn(told){let s=`<svg viewBox="0 0 360 232"><rect x="10" y="10" width="340" height="200" fill="var(--bg)" stroke="var(--bd)" stroke-width="2"/>
+function venn(mode){let s=`<svg viewBox="0 0 360 232"><rect x="10" y="10" width="340" height="200" fill="var(--bg)" stroke="var(--bd)" stroke-width="2"/>
 <circle cx="115" cy="110" r="85" fill="#2d9d6b" fill-opacity=".3" stroke="#2d9d6b" stroke-width="2"/>
 <polygon points="230,45 330,125 230,205 130,125" fill="#8a5cc4" fill-opacity=".3" stroke="#8a5cc4" stroke-width="2"/>
 <text x="20" y="30" font-size="16">Ω</text><text x="55" y="40" font-size="16" style="fill:#2d9d6b">A</text><text x="285" y="62" font-size="16" style="fill:#8a5cc4">B</text>`;
-D.forEach(p=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="var(--fg)" opacity="${told&&!inB(p)?.15:1}"/>`});
-return s+`<text x="15" y="227" font-size="14">${told?"1/"+nB:"1/"+N} each</text></svg>`}
+D.forEach(p=>{const active=mode==="B"?inB(p):mode==="A"?inA(p):true;s+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="var(--fg)" opacity="${active?1:.15}"/>`});
+return s+`<text x="15" y="227" font-size="14">${mode==="B"?"1/"+nB:mode==="A"?"1/"+nA:"1/"+N} each</text></svg>`}
 let told=false,aold=false;
-function d0(){$("venn").innerHTML=venn(told||aold);$("tb").classList.toggle("on",told);$("ta").classList.toggle("on",aold);
+function d0(){$("venn").innerHTML=venn(told?"B":aold?"A":"all");$("tb").classList.toggle("on",told);$("ta").classList.toggle("on",aold);
 $("e0").innerHTML=told?Q("P(A|B)=",F("P(A∩B)","P(B)"),"=",F(nAB+"/"+N,nB+"/"+N),"=",F(nAB,nB),...simp(nAB,nB)):
 aold?Q("P(B|A)=",F("P(A∩B)","P(A)"),"=",F(nAB+"/"+N,nA+"/"+N),"=",F(nAB,nA),...simp(nAB,nA)):
 `<p>${Q("P(A)=",F(nA,N),...simp(nA,N))}</p><p>${Q("P(B)=",F(nB,N),...simp(nB,N))}</p>`}
 $("tb").onclick=()=>{told=!told;aold=false;d0()};$("ta").onclick=()=>{aold=!aold;told=false;d0()};d0();
+const condRows=[[1,true,true],[2,true,false],[3,false,true],[4,false,false],[5,true,true],[6,false,true],[7,true,false],[8,false,false],[9,true,true],[10,false,false]];
+const condBRows=condRows.filter(r=>r[2]),condABRows=condBRows.filter(r=>r[1]),condShare=condABRows.length+"/"+condBRows.length;
+$("condTable").innerHTML='<tr><th>Row</th><th>A</th><th>B</th></tr>'+condRows.map(r=>`<tr${r[2]?' style="background:color-mix(in srgb, var(--a) 18%, transparent)"':''}><td>${r[0]}</td><td>${r[1]?'true':'false'}</td><td>${r[2]?'true':'false'}</td></tr>`).join('');
+$("condResult").innerHTML=Q("share(A=true|B=true)=",F(condABRows.length,condBRows.length),"=",(100*condABRows.length/condBRows.length).toFixed(0)+"%");
 // 2. Dice 6x6
 function grid(k,m){let s='<svg viewBox="0 0 240 244">';
 for(let y=6;y>=1;y--)for(let x=1;x<=6;x++){const X=24+(x-1)*36,Y=(6-y)*36,b=Math.min(x,y)==k,mm=Math.max(x,y)==m;

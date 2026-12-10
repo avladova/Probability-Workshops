@@ -41,6 +41,12 @@ details[open] summary{margin-bottom:8px}
 .tiles button{text-align:center;padding:10px 6px}
 .tiles span{display:block;font-size:28px;line-height:1.2}
 .detail{border:1px solid var(--bd);border-radius:8px;padding:16px;margin-bottom:16px}
+.formula-guide{margin-top:24px}
+.formula-guide h3{margin:0 0 16px;font-size:20px}
+.formula-guide h4{margin:0 0 6px;font-size:17px}
+.formula-guide p{margin:6px 0}
+.formula-guide .eq{margin:10px 0 16px}
+.formula-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px 24px}
 .plan{padding-left:24px}.plan li{margin:6px 0}
 a.go{color:var(--a);cursor:pointer;text-decoration:underline}
 </style></head><body><main>
@@ -60,7 +66,29 @@ a.go{color:var(--a);cursor:pointer;text-decoration:underline}
 <li>Models based on conditional probabilities</li>
 <li>Naive Bayes classifier</li>
 <li>Naive Bayes today</li>
-<li>Questions</li></ol></div></div></section>
+<li>Questions</li></ol></div></div>
+<div class="detail formula-guide"><h3>Основные обозначения и формулы</h3>
+<div class="formula-guide-grid"><div>
+<h4>1. Модель и события</h4>
+<p><b>Ω</b> — пространство элементарных исходов. <b>A</b>, <b>B</b> — события.</p>
+<p><b>A ∩ B</b> — «A и B»; <b>A ∪ B</b> — «A или B»; <b>A<sup>c</sup></b> — «не A».</p>
+<div class="eq"><math display="block"><mrow><mi>P</mi><mo>(</mo><mi>Ω</mi><mo>)</mo><mo>=</mo><mn>1</mn><mo>,</mo><mspace width="0.5em"></mspace><mi>P</mi><mo>(</mo><msup><mi>A</mi><mi>c</mi></msup><mo>)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mi>P</mi><mo>(</mo><mi>A</mi><mo>)</mo></mrow></math></div>
+</div><div>
+<h4>2. Условная вероятность</h4>
+<p><b>P(A | B)</b> — вероятность A, если известно, что B произошло. Справа от черты — условие.</p>
+<div class="eq"><math display="block"><mrow><mi>P</mi><mo>(</mo><mi>A</mi><mo>|</mo><mi>B</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo>(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo>)</mo></mrow><mrow><mi>P</mi><mo>(</mo><mi>B</mi><mo>)</mo></mrow></mfrac><mo>,</mo><mspace width="0.5em"></mspace><mi>P</mi><mo>(</mo><mi>B</mi><mo>)</mo><mo>&gt;</mo><mn>0</mn></mrow></math></div>
+</div><div>
+<h4>3. Произведение и полная вероятность</h4>
+<div class="eq"><math display="block"><mrow><mi>P</mi><mo>(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo>)</mo><mo>=</mo><mi>P</mi><mo>(</mo><mi>B</mi><mo>)</mo><mi>P</mi><mo>(</mo><mi>A</mi><mo>|</mo><mi>B</mi><mo>)</mo><mo>=</mo><mi>P</mi><mo>(</mo><mi>A</mi><mo>)</mo><mi>P</mi><mo>(</mo><mi>B</mi><mo>|</mo><mi>A</mi><mo>)</mo></mrow></math></div>
+<p>Если события A<sub>i</sub> образуют разбиение Ω, то</p>
+<div class="eq"><math display="block"><mrow><mi>P</mi><mo>(</mo><mi>B</mi><mo>)</mo><mo>=</mo><msub><mo>Σ</mo><mi>i</mi></msub><mi>P</mi><mo>(</mo><msub><mi>A</mi><mi>i</mi></msub><mo>)</mo><mi>P</mi><mo>(</mo><mi>B</mi><mo>|</mo><msub><mi>A</mi><mi>i</mi></msub><mo>)</mo></mrow></math></div>
+</div><div>
+<h4>4. Теорема Байеса</h4>
+<p>Она меняет направление условной вероятности: от «B при A» к «A при B».</p>
+<div class="eq"><math display="block"><mrow><mi>P</mi><mo>(</mo><msub><mi>A</mi><mi>i</mi></msub><mo>|</mo><mi>B</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo>(</mo><msub><mi>A</mi><mi>i</mi></msub><mo>)</mo><mi>P</mi><mo>(</mo><mi>B</mi><mo>|</mo><msub><mi>A</mi><mi>i</mi></msub><mo>)</mo></mrow><mrow><msub><mo>Σ</mo><mi>j</mi></msub><mi>P</mi><mo>(</mo><msub><mi>A</mi><mi>j</mi></msub><mo>)</mo><mi>P</mi><mo>(</mo><mi>B</mi><mo>|</mo><msub><mi>A</mi><mi>j</mi></msub><mo>)</mo></mrow></mfrac></mrow></math></div>
+<p><b>P(A<sub>i</sub>)</b> — prior, <b>P(A<sub>i</sub> | B)</b> — posterior, <b>B</b> — наблюдаемое свидетельство.</p>
+</div></div>
+<p><b>Смысл в данных:</b> вероятность — это доля строк. Чтобы найти P(A | B), отфильтруйте строки с B=true и посчитайте долю строк с A=true.</p></div></section>
 
 <section id="s1"><h2>1. Conditional probability</h2>
 <div class="row"><div><div id="venn"></div><p><button id="tb">B occurred</button> <button id="ta">A occurred</button></p></div>

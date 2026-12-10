@@ -46,7 +46,7 @@ details[open] summary{margin-bottom:8px}
 .formula-guide h4{margin:0 0 6px;font-size:17px}
 .formula-guide p{margin:6px 0}
 .formula-guide .eq{margin:10px 0 16px}
-.formula-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px 24px}
+.formula-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px}
 .event-note{margin:0 0 16px;padding:10px 14px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);font-size:15px;line-height:1.45}
 .event-note div+div{margin-top:4px}
 .total-probability h3{margin:0 0 8px;font-size:20px}
@@ -55,6 +55,18 @@ details[open] summary{margin-bottom:8px}
 .scenario-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin:12px 0}
 .scenario{border:1px solid var(--bd);border-radius:8px;padding:12px;background:var(--bg)}
 .scenario b{display:block;margin-bottom:4px}
+.nb-guide h3,.nb-task h3{margin:0 0 10px;font-size:20px}
+.nb-guide p,.nb-task p{margin:6px 0}
+.nb-classes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.nb-class{border:2px solid var(--bd);border-radius:8px;padding:12px;background:var(--bg)}
+.nb-class.spam{border-color:var(--b);background:color-mix(in srgb,var(--b) 10%,var(--bg))}
+.nb-class.ham{border-color:var(--a);background:color-mix(in srgb,var(--a) 10%,var(--bg))}
+.nb-class strong{display:block;font-size:18px;margin-bottom:4px}
+.nb-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 18px;margin:10px 0}
+.nb-map div{padding:5px 0;border-bottom:1px solid var(--bd)}
+.nb-table{font-size:14px;min-width:720px}
+.nb-table-wrap{overflow-x:auto}
+@media(max-width:640px){.formula-guide-grid,.nb-classes{grid-template-columns:1fr}}
 .plan{padding-left:24px}.plan li{margin:6px 0}
 a.go{color:var(--a);cursor:pointer;text-decoration:underline}
 </style></head><body><main>
@@ -124,12 +136,19 @@ a.go{color:var(--a);cursor:pointer;text-decoration:underline}
 <div class="eq" id="bayesFraudEq"></div></div></section>
 
 <section id="s4"><h2>4. Naive Bayes classifier</h2>
+<div class="detail nb-guide"><h3>What the classifier is calculating</h3>
+<p>There are two classes. The message is the observed evidence.</p>
+<div class="nb-classes"><div class="nb-class spam"><strong>c = spam</strong><span>unwanted or promotional message</span></div><div class="nb-class ham"><strong>c = ham</strong><span>ordinary message</span></div></div>
+<p>For the current message, the selected words are the evidence <b>w<sub>1</sub>, …, w<sub>n</sub></b>.</p>
+<div class="nb-map"><div><b>c</b> — candidate class: spam or ham</div><div><b>P(c)</b> — class prior</div><div><b>w<sub>j</sub></b> — the j-th word</div><div><b>P(w<sub>j</sub> | c)</b> — word probability in a class</div><div><b>P(c | w<sub>1</sub>, …, w<sub>n</sub>)</b> — posterior class probability</div><div><b>∏</b> — multiply the word probabilities</div></div>
+</div>
 <div class="eq" id="e3"></div>
 <div class="row"><div>
 <div class="chips" id="words"></div>
 <label>P(spam) = <b id="psv"></b></label><input type="range" id="ps" min="0.05" max="0.95" step="0.05" value="0.4">
 <div class="bar"><i id="pbar"></i></div><div id="post"></div></div>
-<div><table id="tn"></table></div></div></section>
+<div class="nb-table-wrap"><table class="nb-table" id="tn"></table></div></div>
+<div class="detail nb-task"><h3>Worked task: classify the message</h3><p>Training data contain 1,000 messages: 400 spam and 600 ham. The table shows the counts, smoothed probabilities, and log-odds. Select words and verify the calculation. Log-odds turn a product into a sum; a positive total favors spam.</p><div id="nbTask"></div></div></section>
 
 <section id="s5"><h2>5. Naive Bayes today</h2>
 <div class="tiles" id="tiles"></div>
@@ -210,10 +229,11 @@ $("nx").onclick=()=>{st=Math.min(4,st+1);d2()};$("rs").onclick=()=>{st=0;d2()};d
 $("e3").innerHTML=Q("P(c|w_1,…,w_n)=",F("P(c)∏P(w_j|c)","ΣP(k)∏P(w_j|k)"));
 const W=["free","win","money","meeting","report"],S=[240,160,200,20,40],H=[30,18,60,240,210],on={free:1,win:1};
 W.forEach(w=>{const b=document.createElement("button");b.textContent=w;b.id="w_"+w;b.onclick=()=>{on[w]=!on[w];d3()};$("words").append(b)});
-function d3(){const ps=+$("ps").value;$("psv").textContent=ps.toFixed(2);let ls=Math.log(ps),lh=Math.log(1-ps),r=`<tr><th></th><th>log-odds</th></tr><tr><td>prior</td><td>${(ls-lh).toFixed(2)}</td></tr>`;
-W.forEach((w,i)=>{$("w_"+w).classList.toggle("on",!!on[w]);const p=(S[i]+1)/402,q=(H[i]+1)/602,a=on[w]?p:1-p,b=on[w]?q:1-q;ls+=Math.log(a);lh+=Math.log(b);r+=`<tr><td>${on[w]?"":"no "}${w}</td><td>${Math.log(a/b).toFixed(2)}</td></tr>`});
-const post=1/(1+Math.exp(lh-ls));$("tn").innerHTML=r+`<tr><td><b>total</b></td><td><b>${(ls-lh).toFixed(2)}</b></td></tr>`;
-$("pbar").style.width=post*100+"%";$("post").innerHTML=`P(spam | words) = <b>${(100*post).toFixed(1)}%</b> → ${post>.5?"spam":"ham"}`}
+function d3(){const ps=+$("ps").value;$("psv").textContent=ps.toFixed(2);let ls=Math.log(ps),lh=Math.log(1-ps),r=`<tr><th>evidence</th><th>spam count</th><th>ham count</th><th>P(·|spam)</th><th>P(·|ham)</th><th>log-odds</th></tr><tr><td>prior P(c)</td><td>400</td><td>600</td><td>${ps.toFixed(3)}</td><td>${(1-ps).toFixed(3)}</td><td>${(ls-lh).toFixed(2)}</td></tr>`,selected=[];
+W.forEach((w,i)=>{$("w_"+w).classList.toggle("on",!!on[w]);const p=(S[i]+1)/402,q=(H[i]+1)/602,a=on[w]?p:1-p,b=on[w]?q:1-q;ls+=Math.log(a);lh+=Math.log(b);if(on[w])selected.push({w,p,q});r+=`<tr><td>${on[w]?"":"no "}${w}</td><td>${S[i]}</td><td>${H[i]}</td><td>${a.toFixed(3)}</td><td>${b.toFixed(3)}</td><td>${Math.log(a/b).toFixed(2)}</td></tr>`});
+const post=1/(1+Math.exp(lh-ls)),scoreS=Math.exp(ls),scoreH=Math.exp(lh),words=selected.length?selected.map(x=>x.w).join(" "):"no selected words";$("tn").innerHTML=r+`<tr><td><b>total</b></td><td colspan="4"><b>spam score ${scoreS.toFixed(4)} / ham score ${scoreH.toFixed(4)}</b></td><td><b>${(ls-lh).toFixed(2)}</b></td></tr>`;
+$("pbar").style.width=post*100+"%";$("post").innerHTML=`P(spam | words) = <b>${(100*post).toFixed(1)}%</b> → ${post>.5?"spam":"ham"}`;
+$("nbTask").innerHTML=`<p><b>Task.</b> Classify the message containing: <b>${words}</b>.</p><p>For each selected word, use P(word|spam) = (spam count + 1) / 402 and P(word|ham) = (ham count + 1) / 602. Multiply by the priors, then normalize:</p><div class="eq"><b>spam score</b> = ${scoreS.toFixed(4)}, <b>ham score</b> = ${scoreH.toFixed(4)}<br><b>P(spam | words)</b> = ${scoreS.toFixed(4)} / (${scoreS.toFixed(4)} + ${scoreH.toFixed(4)}) = <b>${(100*post).toFixed(1)}%</b></div><p><b>Check:</b> the log-odds total is ln(${scoreS.toFixed(4)} / ${scoreH.toFixed(4)}) = ${(ls-lh).toFixed(2)}. A positive total favors spam.</p>`}
 $("ps").oninput=d3;d3();
 // 5. Applications: tiles + schematic learning curves
 const AP=[["📧","Spam filter",["free","win","money"],"spam",97],["💬","Sentiment",["great","love","fast"],"positive",94],["🧬","DNA reads",["k-mer 1","k-mer 2","k-mer 3"],"taxon X",88],["🩺","Medical support",["symptom 1","symptom 2","test +"],"diagnosis Y",81],["💳","Fraud",["night","new country","large amount"],"fraud",72],["📰","News topics",["goal","league","coach"],"sport",96]];

@@ -22,6 +22,7 @@ svg{width:100%;max-width:380px;height:auto;display:block;margin:0 auto}
 svg text{font-family:Arial,Helvetica,sans-serif;fill:var(--fg)}
 math{font-size:22px;font-family:"STIX Two Math","Cambria Math","Latin Modern Math",serif}
 .eq{margin:8px 0;overflow-x:auto}
+.eq p{margin:0 0 16px}
 label{display:block;margin:12px 0 2px}
 input[type=range]{width:100%}
 .bar{height:20px;background:var(--bd);border-radius:8px;overflow:hidden;margin:8px 0}
@@ -62,7 +63,7 @@ a.go{color:var(--a);cursor:pointer;text-decoration:underline}
 <li>Questions</li></ol></div></div></section>
 
 <section id="s1"><h2>1. Conditional probability</h2>
-<div class="row"><div><div id="venn"></div><p><button id="tb">B occurred</button></p></div>
+<div class="row"><div><div id="venn"></div><p><button id="tb">B occurred</button> <button id="ta">A occurred</button></p></div>
 <div class="eq" id="e0"></div></div></section>
 
 <section id="s2"><h2>2. Two rolls of a 6-sided die</h2>
@@ -121,10 +122,12 @@ function venn(told){let s=`<svg viewBox="0 0 360 232"><rect x="10" y="10" width=
 <text x="20" y="30" font-size="16">Ω</text><text x="55" y="40" font-size="16" style="fill:#2d9d6b">A</text><text x="285" y="62" font-size="16" style="fill:#8a5cc4">B</text>`;
 D.forEach(p=>{s+=`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="var(--fg)" opacity="${told&&!inB(p)?.15:1}"/>`});
 return s+`<text x="15" y="227" font-size="14">${told?"1/"+nB:"1/"+N} each</text></svg>`}
-let told=false;
-function d0(){$("venn").innerHTML=venn(told);$("tb").classList.toggle("on",told);
-$("e0").innerHTML=told?Q("P(A|B)=",F("P(A∩B)","P(B)"),"=",F(nAB+"/"+N,nB+"/"+N),"=",F(nAB,nB),...simp(nAB,nB)):Q("P(A)=",F(nA,N),...simp(nA,N),"   P(B)=",F(nB,N),...simp(nB,N))}
-$("tb").onclick=()=>{told=!told;d0()};d0();
+let told=false,aold=false;
+function d0(){$("venn").innerHTML=venn(told||aold);$("tb").classList.toggle("on",told);$("ta").classList.toggle("on",aold);
+$("e0").innerHTML=told?Q("P(A|B)=",F("P(A∩B)","P(B)"),"=",F(nAB+"/"+N,nB+"/"+N),"=",F(nAB,nB),...simp(nAB,nB)):
+aold?Q("P(B|A)=",F("P(A∩B)","P(A)"),"=",F(nAB+"/"+N,nA+"/"+N),"=",F(nAB,nA),...simp(nAB,nA)):
+`<p>${Q("P(A)=",F(nA,N),...simp(nA,N))}</p><p>${Q("P(B)=",F(nB,N),...simp(nB,N))}</p>`}
+$("tb").onclick=()=>{told=!told;aold=false;d0()};$("ta").onclick=()=>{aold=!aold;told=false;d0()};d0();
 // 2. Dice 6x6
 function grid(k,m){let s='<svg viewBox="0 0 240 244">';
 for(let y=6;y>=1;y--)for(let x=1;x<=6;x++){const X=24+(x-1)*36,Y=(6-y)*36,b=Math.min(x,y)==k,mm=Math.max(x,y)==m;
